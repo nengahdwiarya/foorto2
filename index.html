@@ -1,0 +1,3622 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portofolio IT | Nengah Dwi Ariya — Teknologi Informasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ==========================================================================
+       1. DESIGN TOKENS & RESET (NO GRAIN TEXTURE, MATTE DARK + NEON RED/PINK)
+       ========================================================================== */
+      :root {
+        --bg-void: #09090d;
+        --bg-layer-1: #0e0e15;
+        --bg-layer-2: #14131c;
+        --bg-layer-3: #1b1724;
+        --accent-crimson: #ff1744;
+        --accent-pink: #ff007f;
+        --accent-rose: #ff4d8d;
+        --text-primary: #f5f5fa;
+        --text-secondary: #b4b3c7;
+        --text-muted: #7c7b92;
+        --glass-bg: rgba(18, 17, 27, 0.78);
+        --glass-bg-hover: rgba(26, 23, 36, 0.9);
+        --glass-border: rgba(255, 255, 255, 0.09);
+        --glass-border-glow: rgba(255, 23, 68, 0.42);
+        --shadow-card:
+          0 14px 34px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        --shadow-neon:
+          0 0 24px rgba(255, 23, 68, 0.28), 0 0 42px rgba(255, 0, 127, 0.16);
+        --font-sans:
+          "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        --font-mono:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+          Consolas, monospace;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --radius-sm: 12px;
+        --radius-pill: 999px;
+        --container-max: 1200px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--bg-void);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        overflow-x: hidden;
+      }
+
+      body {
+        background-color: var(--bg-void);
+        color: var(--text-primary);
+        min-height: 100vh;
+        line-height: 1.55;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input,
+      textarea {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+
+      /* ==========================================================================
+       2. LAYERED TOPOGRAPHIC CONTOUR BACKGROUND (NO GRAIN/NOISE)
+       ========================================================================== */
+      .topo-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background:
+          radial-gradient(
+            circle at 14% 18%,
+            rgba(255, 23, 68, 0.14),
+            transparent 36%
+          ),
+          radial-gradient(
+            circle at 84% 24%,
+            rgba(255, 0, 127, 0.15),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 55% 82%,
+            rgba(255, 23, 68, 0.11),
+            transparent 44%
+          ),
+          linear-gradient(180deg, #09090d 0%, #0c0b12 50%, #08080c 100%);
+      }
+
+      .topo-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.92;
+      }
+
+      .topo-contour-crimson {
+        fill: none;
+        stroke: rgba(255, 23, 68, 0.34);
+        stroke-width: 1.4;
+        filter: drop-shadow(0 0 6px rgba(255, 23, 68, 0.16));
+      }
+
+      .topo-contour-pink {
+        fill: none;
+        stroke: rgba(255, 0, 127, 0.32);
+        stroke-width: 1.35;
+        filter: drop-shadow(0 0 7px rgba(255, 0, 127, 0.15));
+      }
+
+      .topo-contour-subtle {
+        fill: none;
+        stroke: rgba(255, 92, 141, 0.16);
+        stroke-width: 1;
+      }
+
+      .topo-slab {
+        filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.72));
+      }
+
+      /* ==========================================================================
+       3. LOADING SCREEN (FAST <= 1.8s, SKIP OPTION, AUTO FAILSAFE)
+       ========================================================================== */
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background:
+          radial-gradient(
+            circle at 50% 35%,
+            rgba(255, 0, 127, 0.14),
+            transparent 55%
+          ),
+          rgba(8, 8, 12, 0.98);
+        transition:
+          opacity 0.42s ease,
+          visibility 0.42s ease;
+      }
+
+      #loading-screen.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .loader-panel {
+        width: 100%;
+        max-width: 440px;
+        background: linear-gradient(
+          155deg,
+          rgba(22, 19, 32, 0.95),
+          rgba(12, 12, 18, 0.96)
+        );
+        border: 1px solid rgba(255, 23, 68, 0.38);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-card), var(--shadow-neon);
+      }
+
+      .loader-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .loader-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .loader-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: linear-gradient(
+          135deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        box-shadow: 0 0 12px var(--accent-pink);
+        animation: loaderPulse 1s infinite ease-in-out;
+      }
+
+      @keyframes loaderPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.3);
+          opacity: 0.65;
+        }
+      }
+
+      .loader-skip-btn {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        padding: 5px 11px;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        transition: all 0.2s ease;
+      }
+
+      .loader-skip-btn:hover {
+        color: #fff;
+        border-color: var(--accent-pink);
+        background: rgba(255, 0, 127, 0.16);
+      }
+
+      .loader-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .loader-status {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--accent-rose);
+        margin-bottom: 14px;
+        min-height: 1.2em;
+      }
+
+      .loader-bar-track {
+        width: 100%;
+        height: 7px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+
+      .loader-bar-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(
+          90deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        box-shadow: 0 0 14px rgba(255, 0, 127, 0.55);
+        transition: width 0.12s linear;
+      }
+
+      .loader-meta {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+
+      /* ==========================================================================
+       4. FAKE GLASSMORPHISM SURFACES & CONTAINER
+       ========================================================================== */
+      .glass-card {
+        background: linear-gradient(
+          150deg,
+          rgba(22, 20, 32, 0.84),
+          rgba(13, 13, 20, 0.76)
+        );
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        transition:
+          transform 0.24s ease,
+          border-color 0.24s ease,
+          box-shadow 0.24s ease,
+          background 0.24s ease;
+      }
+
+      .glass-card:hover {
+        border-color: var(--glass-border-glow);
+        background: linear-gradient(
+          150deg,
+          rgba(28, 23, 38, 0.9),
+          rgba(15, 14, 22, 0.85)
+        );
+        box-shadow:
+          var(--shadow-card),
+          0 0 24px rgba(255, 23, 68, 0.14);
+      }
+
+      .page-wrapper {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: var(--container-max);
+        margin: 0 auto;
+        padding: 18px 18px 56px;
+      }
+
+      section {
+        scroll-margin-top: 20px;
+      }
+
+      .section-spacing {
+        margin-top: 24px;
+      }
+
+      #keahlian.section-spacing,
+      #bento.section-spacing,
+      #karya.section-spacing,
+      #kontak.section-spacing {
+        margin-top: 20px;
+      }
+
+      .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .section-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-rose);
+        background: rgba(255, 23, 68, 0.12);
+        border: 1px solid rgba(255, 23, 68, 0.32);
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        margin-bottom: 8px;
+      }
+
+      .section-title {
+        font-size: clamp(1.45rem, 2.8vw, 2.15rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.18;
+      }
+
+      .section-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.92rem;
+        max-width: 580px;
+        margin-top: 6px;
+      }
+
+      .gradient-text {
+        background: linear-gradient(95deg, #ff2a55, #ff007f, #ff74b1);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* ==========================================================================
+       5. DATA DIRI SECTION (COMPACT GLASSMORPHISM PROFILE & IDENTITY)
+       ========================================================================== */
+      .biodata-shell {
+        padding: 22px;
+      }
+
+      .biodata-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 18px;
+        margin-top: 10px;
+      }
+
+      .biodata-identity-box {
+        padding: 18px;
+        border-radius: var(--radius-md);
+        background: rgba(12, 12, 19, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .biodata-kv-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .biodata-kv-item {
+        padding: 11px 13px;
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .biodata-kv-label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--accent-rose);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: block;
+        margin-bottom: 3px;
+      }
+
+      .biodata-kv-val {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .biodata-highlights-box {
+        padding: 18px;
+        border-radius: var(--radius-md);
+        background: rgba(12, 12, 19, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      /* ==========================================================================
+       6. UNIFIED RADIAL SIDEBAR & DRAWER (MATCHING KEAHLIHAN ORBITAL INTERACTION)
+       ========================================================================== */
+      .radial-nav-dock {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 900;
+        width: 60px;
+        height: 60px;
+      }
+
+      .radial-nav-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 890;
+        background: rgba(6, 6, 10, 0.62);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          visibility 0.25s ease;
+      }
+
+      .radial-nav-dock.is-open .radial-nav-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .radial-nav-trigger {
+        position: relative;
+        z-index: 905;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 25%,
+          rgba(255, 23, 68, 0.42),
+          rgba(18, 16, 28, 0.96) 72%
+        );
+        border: 2px solid var(--accent-pink);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+          0 10px 26px rgba(255, 0, 127, 0.45),
+          0 0 0 3px rgba(255, 255, 255, 0.08);
+        transition:
+          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.25s ease;
+      }
+
+      .radial-nav-trigger:hover {
+        transform: scale(1.06);
+        box-shadow:
+          0 12px 32px rgba(255, 23, 68, 0.6),
+          0 0 0 4px rgba(255, 0, 127, 0.22);
+      }
+
+      .radial-nav-dock.is-open .radial-nav-trigger {
+        transform: scale(1.05);
+        box-shadow:
+          0 0 28px rgba(255, 23, 68, 0.65),
+          0 0 46px rgba(255, 0, 127, 0.32);
+      }
+
+      .radial-nav-orbit-ring {
+        position: fixed;
+        right: -96px;
+        bottom: -96px;
+        z-index: 896;
+        width: 252px;
+        height: 252px;
+        border-radius: 50%;
+        border: 1px dashed rgba(255, 0, 127, 0.52);
+        box-shadow: 0 0 26px rgba(255, 0, 127, 0.14);
+        pointer-events: none;
+        opacity: 0;
+        transform: scale(0.5);
+        transition:
+          transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.25s ease;
+      }
+
+      .radial-nav-dock.is-open .radial-nav-orbit-ring {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .radial-nav-drawer {
+        position: fixed;
+        right: 18px;
+        bottom: 244px;
+        z-index: 904;
+        width: min(330px, calc(100vw - 36px));
+        padding: 16px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(
+          155deg,
+          rgba(22, 19, 32, 0.96),
+          rgba(11, 11, 18, 0.96)
+        );
+        border: 1px solid rgba(255, 0, 127, 0.42);
+        box-shadow:
+          var(--shadow-card),
+          0 0 28px rgba(255, 23, 68, 0.22);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(14px) scale(0.95);
+        transition:
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.22s ease;
+      }
+
+      .radial-nav-dock.is-open .radial-nav-drawer {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+      }
+
+      .radial-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .radial-drawer-title {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .radial-drawer-badge {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        padding: 3px 9px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 0, 127, 0.16);
+        border: 1px solid rgba(255, 0, 127, 0.42);
+        color: #ff8dc7;
+      }
+
+      .radial-drawer-desc {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 12px;
+        line-height: 1.45;
+      }
+
+      .radial-drawer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .radial-nav-items {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        width: 60px;
+        height: 60px;
+        z-index: 902;
+        pointer-events: none;
+      }
+
+      .radial-nav-item {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px 7px 9px;
+        border-radius: var(--radius-pill);
+        background: rgba(17, 16, 26, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: var(--text-primary);
+        font-size: 0.74rem;
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.68);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(0px, 0px) scale(0.5);
+        transition:
+          transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.24s ease,
+          border-color 0.2s ease,
+          background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .radial-nav-item:hover {
+        border-color: var(--accent-pink);
+        background: rgba(34, 18, 36, 0.98);
+        color: #ffffff;
+      }
+
+      .radial-nav-item.is-active {
+        border-color: var(--accent-pink);
+        background: linear-gradient(
+          145deg,
+          rgba(255, 23, 68, 0.3),
+          rgba(20, 17, 30, 0.98)
+        );
+        box-shadow: 0 0 18px rgba(255, 0, 127, 0.35);
+      }
+
+      .radial-nav-item-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: linear-gradient(
+          135deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        flex-shrink: 0;
+      }
+
+      /* Radial orbital fan expanding up-left from bottom-right dock */
+      .radial-nav-dock.is-open .radial-nav-item {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(var(--nx, 0px), var(--ny, 0px)) scale(1);
+      }
+
+      .radial-nav-dock.is-open .radial-nav-item:hover {
+        transform: translate(var(--nx, 0px), var(--ny, 0px)) scale(1.06);
+      }
+
+      /* ==========================================================================
+       7. TOP BAR & BENTO GRID SECTION
+       ========================================================================== */
+      .radial-nav-dock {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 900;
+        width: 60px;
+        height: 60px;
+      }
+
+      .radial-nav-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 890;
+        background: rgba(6, 6, 10, 0.56);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          visibility 0.25s ease;
+      }
+
+      .radial-nav-dock.is-open .radial-nav-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .radial-nav-trigger {
+        position: relative;
+        z-index: 905;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: linear-gradient(
+          135deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+          0 10px 26px rgba(255, 0, 127, 0.45),
+          0 0 0 3px rgba(255, 255, 255, 0.08);
+        transition:
+          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.25s ease;
+      }
+
+      .radial-nav-trigger:hover {
+        transform: scale(1.06);
+        box-shadow:
+          0 12px 32px rgba(255, 23, 68, 0.6),
+          0 0 0 4px rgba(255, 0, 127, 0.22);
+      }
+
+      .radial-nav-dock.is-open .radial-nav-trigger {
+        transform: rotate(45deg) scale(1.04);
+      }
+
+      .radial-nav-items {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 0;
+        height: 0;
+        z-index: 902;
+      }
+
+      .radial-nav-item {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px 8px 10px;
+        border-radius: var(--radius-pill);
+        background: rgba(18, 16, 28, 0.95);
+        border: 1px solid rgba(255, 23, 68, 0.45);
+        color: var(--text-primary);
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(0, 0) scale(0.6);
+        transition:
+          transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.22s ease,
+          border-color 0.2s ease,
+          background 0.2s ease;
+      }
+
+      .radial-nav-item:hover {
+        border-color: var(--accent-pink);
+        background: rgba(34, 18, 36, 0.98);
+        color: #ffffff;
+      }
+
+      .radial-nav-item-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: linear-gradient(
+          135deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        flex-shrink: 0;
+      }
+
+      /* Radial fan offsets expanding up-left from bottom-right dock */
+      .radial-nav-dock.is-open .radial-nav-item {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .radial-nav-dock.is-open .radial-nav-item[data-index="0"] {
+        transform: translate(-12px, -74px) scale(1);
+        transition-delay: 0.03s;
+      }
+      .radial-nav-dock.is-open .radial-nav-item[data-index="1"] {
+        transform: translate(-64px, -124px) scale(1);
+        transition-delay: 0.06s;
+      }
+      .radial-nav-dock.is-open .radial-nav-item[data-index="2"] {
+        transform: translate(-122px, -166px) scale(1);
+        transition-delay: 0.09s;
+      }
+      .radial-nav-dock.is-open .radial-nav-item[data-index="3"] {
+        transform: translate(-158px, -112px) scale(1);
+        transition-delay: 0.12s;
+      }
+      .radial-nav-dock.is-open .radial-nav-item[data-index="4"] {
+        transform: translate(-166px, -46px) scale(1);
+        transition-delay: 0.15s;
+      }
+
+      /* ==========================================================================
+       6. TOP BAR & BENTO GRID SECTION
+       ========================================================================== */
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 18px;
+        margin-bottom: 18px;
+      }
+
+      .brand-mark {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 0.98rem;
+      }
+
+      .brand-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(
+          135deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        box-shadow: 0 0 16px rgba(255, 23, 68, 0.35);
+      }
+
+      .topbar-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .topbar-link {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        padding: 6px 11px;
+        border-radius: var(--radius-pill);
+        transition: all 0.2s ease;
+      }
+
+      .topbar-link:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: #6ee7b7;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        padding: 6px 12px;
+        border-radius: var(--radius-pill);
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #34d399;
+        box-shadow: 0 0 8px #34d399;
+      }
+
+      .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .bento-hero {
+        grid-column: span 7;
+        padding: 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .bento-hero-glow {
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 0, 127, 0.22),
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .hero-title {
+        font-size: clamp(1.65rem, 3.4vw, 2.55rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        margin: 10px 0 12px;
+      }
+
+      .hero-desc {
+        color: var(--text-secondary);
+        font-size: 0.94rem;
+        max-width: 58ch;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: var(--radius-sm);
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #ffffff;
+        background: linear-gradient(
+          135deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        box-shadow: 0 8px 22px rgba(255, 23, 68, 0.34);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(255, 0, 127, 0.48);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        transition: all 0.2s ease;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--accent-pink);
+        background: rgba(255, 0, 127, 0.12);
+      }
+
+      .bento-side-stack {
+        grid-column: span 5;
+        display: grid;
+        grid-template-rows: auto auto;
+        gap: 16px;
+      }
+
+      .bento-card {
+        padding: 20px;
+      }
+
+      .bento-card-label {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--accent-rose);
+        margin-bottom: 8px;
+        display: block;
+      }
+
+      .bento-card-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .bento-card-text {
+        font-size: 0.86rem;
+        color: var(--text-secondary);
+      }
+
+      .stack-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .chip {
+        font-family: var(--font-mono);
+        font-size: 0.73rem;
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        padding: 5px 10px;
+        border-radius: 8px;
+      }
+
+      .bento-metrics {
+        grid-column: span 4;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .metric-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: var(--radius-sm);
+        padding: 12px;
+      }
+
+      .metric-value {
+        font-family: var(--font-mono);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      .metric-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .bento-highlight {
+        grid-column: span 8;
+        padding: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      /* ==========================================================================
+       7. PAMERAN KARYA (FAKE HORIZONTAL SCROLL + NAV BUTTONS + MODAL)
+       ========================================================================== */
+      .showcase-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .icon-nav-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: var(--text-primary);
+        font-size: 1rem;
+        font-weight: 700;
+        transition: all 0.2s ease;
+      }
+
+      .icon-nav-btn:hover {
+        border-color: var(--accent-pink);
+        background: rgba(255, 0, 127, 0.18);
+        transform: translateY(-1px);
+      }
+
+      .scroll-progress-wrap {
+        width: 110px;
+        height: 6px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.09);
+        overflow: hidden;
+      }
+
+      .scroll-progress-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(
+          90deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        transition: width 0.08s linear;
+      }
+
+      /* Outer vertical runway drives fake horizontal translation when scrolled on desktop */
+      .fake-hscroll-runway {
+        position: relative;
+        height: 1120px;
+      }
+
+      .fake-hscroll-sticky {
+        position: sticky;
+        top: 16px;
+        padding: 18px;
+        overflow: hidden;
+      }
+
+      .fake-hscroll-viewport {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        padding: 6px 2px 14px;
+      }
+
+      .fake-hscroll-viewport::-webkit-scrollbar {
+        display: none;
+      }
+
+      .fake-hscroll-track {
+        display: flex;
+        gap: 18px;
+        width: max-content;
+        will-change: transform;
+      }
+
+      .project-card {
+        width: 340px;
+        flex-shrink: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        cursor: pointer;
+      }
+
+      .project-thumb {
+        height: 132px;
+        border-radius: var(--radius-sm);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .project-thumb-1 {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 23, 68, 0.24),
+          rgba(18, 16, 28, 0.95)
+        );
+      }
+      .project-thumb-2 {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 0, 127, 0.22),
+          rgba(15, 19, 32, 0.95)
+        );
+      }
+      .project-thumb-3 {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 77, 141, 0.22),
+          rgba(22, 14, 24, 0.95)
+        );
+      }
+      .project-thumb-4 {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 23, 68, 0.18),
+          rgba(255, 0, 127, 0.14),
+          rgba(13, 13, 20, 0.96)
+        );
+      }
+
+      .project-cat {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--accent-rose);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .project-code-badge {
+        align-self: flex-start;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: rgba(9, 9, 13, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: var(--text-primary);
+      }
+
+      .project-title {
+        font-size: 1.08rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .project-desc {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+      }
+
+      .project-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 0.78rem;
+        font-family: var(--font-mono);
+        color: var(--accent-rose);
+      }
+
+      /* Interactive IT Telemetry & Project Index Strip inside Sticky Showcase */
+      .showcase-telemetry-strip {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        background: rgba(10, 10, 16, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .showcase-index-pills {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .showcase-index-btn {
+        font-family: var(--font-mono);
+        font-size: 0.73rem;
+        padding: 5px 11px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: var(--text-secondary);
+        transition: all 0.2s ease;
+      }
+
+      .showcase-index-btn:hover {
+        color: #ffffff;
+        border-color: rgba(255, 0, 127, 0.5);
+      }
+
+      .showcase-index-btn.is-active {
+        color: #ffffff;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 23, 68, 0.34),
+          rgba(255, 0, 127, 0.26)
+        );
+        border-color: var(--accent-pink);
+        box-shadow: 0 0 14px rgba(255, 0, 127, 0.22);
+      }
+
+      .showcase-live-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--text-secondary);
+      }
+
+      .telemetry-pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent-pink);
+        box-shadow: 0 0 10px var(--accent-pink);
+        display: inline-block;
+        margin-right: 5px;
+      }
+
+      /* Project Detail Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 950;
+        background: rgba(5, 5, 9, 0.78);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+
+      .modal-backdrop.is-open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 540px;
+        padding: 24px;
+        position: relative;
+      }
+
+      .modal-close {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        font-size: 1.1rem;
+        display: grid;
+        place-items: center;
+      }
+
+      .modal-close:hover {
+        background: rgba(255, 23, 68, 0.25);
+        border-color: var(--accent-crimson);
+      }
+
+      /* ==========================================================================
+       8. BAGIAN KEAHLIAN (RADIAL EXPANSION ON "Keahlian" BUTTON CLICK)
+       ========================================================================== */
+      .skills-shell {
+        padding: 24px;
+      }
+
+      .skills-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 24px;
+        align-items: center;
+        margin-top: 14px;
+      }
+
+      .radial-stage {
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+        height: 390px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .radial-orbit-ring {
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        border: 1px dashed rgba(255, 23, 68, 0.34);
+        pointer-events: none;
+        opacity: 0.45;
+        transition:
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.35s ease,
+          border-color 0.35s ease;
+      }
+
+      .radial-stage.is-expanded .radial-orbit-ring {
+        opacity: 1;
+        border-color: rgba(255, 0, 127, 0.55);
+        box-shadow: 0 0 28px rgba(255, 0, 127, 0.14);
+      }
+
+      .radial-center-btn {
+        position: relative;
+        z-index: 20;
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 25%,
+          rgba(255, 23, 68, 0.36),
+          rgba(18, 16, 28, 0.96) 72%
+        );
+        border: 2px solid var(--accent-pink);
+        box-shadow:
+          0 0 26px rgba(255, 23, 68, 0.42),
+          0 0 44px rgba(255, 0, 127, 0.22);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        transition:
+          transform 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+
+      .radial-center-btn:hover {
+        transform: scale(1.05);
+        box-shadow:
+          0 0 34px rgba(255, 23, 68, 0.62),
+          0 0 56px rgba(255, 0, 127, 0.32);
+      }
+
+      .radial-center-label {
+        font-size: 0.96rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        color: #ffffff;
+      }
+
+      .radial-center-sub {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        color: var(--accent-rose);
+      }
+
+      .skill-radial-node {
+        position: absolute;
+        z-index: 15;
+        min-width: 96px;
+        max-width: 116px;
+        padding: 8px 10px;
+        border-radius: 14px;
+        background: rgba(17, 16, 26, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 3px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(0px, 0px) scale(0.45);
+        transition:
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.28s ease,
+          border-color 0.2s ease,
+          background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .radial-stage.is-expanded .skill-radial-node {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1);
+      }
+
+      .radial-stage.is-expanded .skill-radial-node:hover {
+        transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1.07);
+        border-color: var(--accent-pink);
+      }
+
+      .skill-radial-node.is-selected {
+        border-color: var(--accent-pink);
+        background: linear-gradient(
+          145deg,
+          rgba(255, 23, 68, 0.26),
+          rgba(20, 17, 30, 0.96)
+        );
+        box-shadow: 0 0 22px rgba(255, 0, 127, 0.36);
+      }
+
+      .skill-node-tag {
+        font-family: var(--font-mono);
+        font-size: 0.63rem;
+        color: var(--accent-rose);
+      }
+
+      .skill-node-name {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.2;
+      }
+
+      .skill-detail-panel {
+        padding: 22px;
+        border-radius: var(--radius-md);
+        background: rgba(12, 12, 19, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .skill-detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .skill-detail-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+      }
+
+      .skill-level-badge {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 0, 127, 0.16);
+        border: 1px solid rgba(255, 0, 127, 0.4);
+        color: #ff8dc7;
+      }
+
+      .skill-detail-desc {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 14px;
+      }
+
+      .skill-meter-track {
+        width: 100%;
+        height: 8px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+
+      .skill-meter-fill {
+        height: 100%;
+        width: 88%;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(
+          90deg,
+          var(--accent-crimson),
+          var(--accent-pink)
+        );
+        transition: width 0.35s ease;
+      }
+
+      .skill-bullets {
+        list-style: none;
+        display: grid;
+        gap: 7px;
+        margin-bottom: 14px;
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+      }
+
+      .skill-bullets li::before {
+        content: "▹ ";
+        color: var(--accent-crimson);
+        font-family: var(--font-mono);
+        font-weight: 700;
+      }
+
+      /* ==========================================================================
+       9. KONTAK SECTION & FOOTER
+       ========================================================================== */
+      .contact-shell {
+        padding: 24px;
+      }
+
+      .contact-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 24px;
+        margin-top: 12px;
+      }
+
+      .contact-info-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .contact-info-item {
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .contact-info-label {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        display: block;
+      }
+
+      .contact-info-value {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .contact-form {
+        display: grid;
+        gap: 12px;
+      }
+
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .form-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .form-input,
+      .form-textarea {
+        width: 100%;
+        padding: 10px 13px;
+        border-radius: var(--radius-sm);
+        background: rgba(9, 9, 14, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-size: 0.88rem;
+        transition: border-color 0.2s ease;
+      }
+
+      .form-input:focus,
+      .form-textarea:focus {
+        outline: none;
+        border-color: var(--accent-pink);
+      }
+
+      .form-textarea {
+        min-height: 98px;
+        resize: vertical;
+      }
+
+      .form-feedback {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: #6ee7b7;
+        min-height: 1.2em;
+      }
+
+      .site-footer {
+        margin-top: 32px;
+        padding: 16px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* ==========================================================================
+       10. RESPONSIVE BREAKPOINTS (MOBILE & TABLET TUNING)
+       ========================================================================== */
+      @media (max-width: 900px) {
+        .bento-hero,
+        .bento-side-stack,
+        .bento-metrics,
+        .bento-highlight {
+          grid-column: span 12;
+        }
+
+        .biodata-grid,
+        .skills-layout,
+        .contact-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page-wrapper {
+          padding: 12px 14px 78px;
+        }
+
+        .section-spacing {
+          margin-top: 22px;
+        }
+
+        .biodata-kv-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .bento-hero,
+        .bento-card,
+        .bento-metrics,
+        .bento-highlight,
+        .biodata-shell,
+        .skills-shell,
+        .contact-shell {
+          padding: 16px;
+          border-radius: 18px;
+        }
+
+        .radial-nav-drawer {
+          bottom: 224px;
+          padding: 13px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page-wrapper {
+          padding: 12px 14px 78px;
+        }
+
+        .section-spacing {
+          margin-top: 32px;
+        }
+
+        .bento-hero,
+        .bento-card,
+        .bento-metrics,
+        .bento-highlight,
+        .skills-shell,
+        .contact-shell {
+          padding: 16px;
+          border-radius: 18px;
+        }
+
+        .project-card {
+          width: 286px;
+          padding: 16px;
+        }
+
+        .fake-hscroll-runway {
+          min-height: auto;
+        }
+
+        .fake-hscroll-sticky {
+          position: static;
+          padding: 14px;
+        }
+
+        .radial-stage {
+          max-width: 320px;
+          height: 316px;
+        }
+
+        .radial-orbit-ring {
+          width: 214px;
+          height: 214px;
+        }
+
+        .radial-center-btn {
+          width: 92px;
+          height: 92px;
+        }
+
+        .radial-center-label {
+          font-size: 0.84rem;
+        }
+
+        .skill-radial-node {
+          min-width: 82px;
+          max-width: 96px;
+          padding: 6px 8px;
+        }
+
+        .skill-node-name {
+          font-size: 0.71rem;
+        }
+
+        .topbar-links {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========================================================================
+       LAYERED TOPOGRAPHIC CONTOUR BACKGROUND (NO GRAIN)
+       ======================================================================== -->
+    <div class="topo-backdrop" aria-hidden="true">
+      <svg
+        class="topo-svg"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <g class="topo-slab">
+          <path
+            class="topo-contour-crimson"
+            d="M-40,120 C160,40 310,190 480,115 C640,45 770,180 960,105 C1150,30 1310,165 1480,90"
+          />
+          <path
+            class="topo-contour-pink"
+            d="M-40,165 C175,95 320,235 495,160 C665,88 790,220 980,148 C1165,78 1320,205 1480,138"
+          />
+          <path
+            class="topo-contour-subtle"
+            d="M-40,210 C190,148 335,278 510,205 C685,132 810,258 995,190 C1180,122 1330,242 1480,182"
+          />
+        </g>
+        <g class="topo-slab">
+          <path
+            class="topo-contour-pink"
+            d="M-40,470 C150,385 330,540 520,455 C710,370 860,525 1065,440 C1230,372 1350,490 1480,430"
+          />
+          <path
+            class="topo-contour-crimson"
+            d="M-40,520 C165,438 345,585 538,502 C725,420 875,570 1080,488 C1245,422 1365,535 1480,478"
+          />
+          <path
+            class="topo-contour-subtle"
+            d="M-40,568 C180,490 360,628 552,548 C740,468 890,612 1095,534 C1260,470 1375,578 1480,524"
+          />
+        </g>
+        <g class="topo-slab">
+          <path
+            class="topo-contour-crimson"
+            d="M-40,780 C210,700 390,845 610,765 C815,690 980,830 1210,750 C1325,710 1405,775 1480,740"
+          />
+          <path
+            class="topo-contour-pink"
+            d="M-40,828 C225,752 405,888 625,812 C830,738 995,872 1225,796 C1340,758 1415,818 1480,786"
+          />
+        </g>
+      </svg>
+    </div>
+
+    <!-- ========================================================================
+       1. LOADING SCREEN (MAX 1.8s + SKIP + AUTO FAILSAFE)
+       ======================================================================== -->
+    <div id="loading-screen" role="dialog" aria-label="Memuat portofolio">
+      <div class="loader-panel">
+        <div class="loader-top">
+          <div class="loader-brand">
+            <span class="loader-dot"></span>
+            <span>IT.PORTFOLIO // BOOT</span>
+          </div>
+          <button type="button" id="skip-loader-btn" class="loader-skip-btn">
+            Lewati &rarr;
+          </button>
+        </div>
+        <div class="loader-title">Menyiapkan Ruang Karya IT</div>
+        <div id="loader-status" class="loader-status">
+          Menginisialisasi modul antarmuka...
+        </div>
+        <div class="loader-bar-track">
+          <div id="loader-bar" class="loader-bar-fill"></div>
+        </div>
+        <div class="loader-meta">
+          <span id="loader-percent">0%</span>
+          <span>MODE: GLASS &amp; TOPO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+       MAIN PAGE CONTAINER
+       ======================================================================== -->
+    <div class="page-wrapper">
+      <!-- Top Header Bar -->
+      <header id="beranda" class="glass-card topbar">
+        <a href="#beranda" class="brand-mark">
+          <span class="brand-badge">&lt;/&gt;</span>
+          <span>Nengah<span class="gradient-text">.it</span></span>
+        </a>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>IT Student &bull; Open to Work</span>
+        </div>
+      </header>
+
+      <!-- ======================================================================
+         4. BENTO GRID SECTION
+         ====================================================================== -->
+      <section
+        id="bento"
+        class="section-spacing"
+        aria-label="Profil dan Ringkasan Bento Grid"
+      >
+        <div class="bento-grid">
+          <!-- Main Profile Card -->
+          <article class="glass-card bento-hero">
+            <div class="bento-hero-glow" aria-hidden="true"></div>
+            <div>
+              <span class="section-tag">Jurusan Teknologi Informasi</span>
+              <h1 class="hero-title">
+                Membangun Sistem Web,
+                <span class="gradient-text">API &amp; Infrastruktur</span> yang
+                Andal.
+              </h1>
+              <p class="hero-desc">
+                Saya <strong>Nengah Dwi Ariya</strong>, mahasiswa Teknologi
+                Informasi yang fokus pada pengembangan aplikasi web modern,
+                perancangan basis data, otomasi backend, serta keamanan dan
+                keandalan layanan digital.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <a href="#karya" class="btn-primary"
+                >Jelajahi Pameran Karya &darr;</a
+              >
+              <a href="#keahlian" class="btn-secondary">Buka Keahlian</a>
+            </div>
+          </article>
+
+          <!-- Right Stack: Focus & Tech Stack -->
+          <div class="bento-side-stack">
+            <article class="glass-card bento-card">
+              <span class="bento-card-label">Fokus Studi &amp; Praktik</span>
+              <h2 class="bento-card-title">
+                Full-Stack &amp; System Engineering
+              </h2>
+              <p class="bento-card-text">
+                Merancang antarmuka responsif, REST/GraphQL API terstruktur,
+                skema relasional yang bersih, serta pipeline deployment yang
+                konsisten.
+              </p>
+            </article>
+
+            <article class="glass-card bento-card">
+              <span class="bento-card-label">Stack Utama</span>
+              <h2 class="bento-card-title">Teknologi yang Sering Digunakan</h2>
+              <div class="stack-chips">
+                <span class="chip">TypeScript / JS</span>
+                <span class="chip">React</span>
+                <span class="chip">Node.js</span>
+                <span class="chip">Python</span>
+                <span class="chip">PostgreSQL</span>
+                <span class="chip">Docker &amp; Linux</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Bottom Left: Quick Metrics -->
+          <article class="glass-card bento-metrics">
+            <div class="metric-box">
+              <div class="metric-value">16+</div>
+              <div class="metric-label">Proyek IT &amp; Lab</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-value">3.82</div>
+              <div class="metric-label">IPK Akademik</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-value">99.4%</div>
+              <div class="metric-label">Uptime Lab Deploy</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-value">2026</div>
+              <div class="metric-label">Aktif Riset &amp; Dev</div>
+            </div>
+          </article>
+
+          <!-- Bottom Right: Highlight Showcase Banner -->
+          <article class="glass-card bento-highlight">
+            <div>
+              <span class="bento-card-label">Highlight Portofolio</span>
+              <h2 class="bento-card-title">
+                Monitoring Jaringan Kampus &amp; Portal Akademik Terintegrasi
+              </h2>
+              <p class="bento-card-text">
+                Dashboard telemetri real-time, autentikasi berbasis peran
+                (RBAC), dan pelacakan status layanan server.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="open-featured-project"
+              class="btn-secondary"
+            >
+              Lihat Detail Proyek
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         DATA DIRI SECTION (COMPACT IDENTITY & IT PROFILE)
+         ====================================================================== -->
+      <section id="data-diri" class="section-spacing" aria-label="Data Diri">
+        <div class="glass-card biodata-shell">
+          <div class="section-header" style="margin-bottom: 10px">
+            <div>
+              <span class="section-tag">Identitas &amp; Profil</span>
+              <h2 class="section-title">
+                Data <span class="gradient-text">Diri</span>
+              </h2>
+              <p class="section-subtitle">
+                Ringkasan latar belakang akademik, fokus bidang teknologi
+                informasi, serta kesiapan kolaborasi proyek maupun magang.
+              </p>
+            </div>
+            <span class="status-pill">
+              <span class="status-dot"></span>
+              <span>Status: Aktif Kuliah &amp; Proyek</span>
+            </span>
+          </div>
+
+          <div class="biodata-grid">
+            <div class="biodata-identity-box">
+              <div class="biodata-kv-grid">
+                <div class="biodata-kv-item">
+                  <span class="biodata-kv-label">Nama Lengkap</span>
+                  <span class="biodata-kv-val">Nengah Dwi Ariya</span>
+                </div>
+                <div class="biodata-kv-item">
+                  <span class="biodata-kv-label">Jurusan / Fokus</span>
+                  <span class="biodata-kv-val"
+                    >Teknologi Informasi (Web &amp; Sistem)</span
+                  >
+                </div>
+                <div class="biodata-kv-item">
+                  <span class="biodata-kv-label">Domisili</span>
+                  <span class="biodata-kv-val">Jakarta, Indonesia</span>
+                </div>
+                <div class="biodata-kv-item">
+                  <span class="biodata-kv-label">Ketersediaan</span>
+                  <span class="biodata-kv-val"
+                    >Magang, Proyek Tim &amp; Freelance IT</span
+                  >
+                </div>
+              </div>
+              <div class="stack-chips">
+                <span class="chip">Problem Solving</span>
+                <span class="chip">Dokumentasi Teknis</span>
+                <span class="chip">Kolaborasi Git</span>
+                <span class="chip">Bahasa Indonesia &amp; Inggris</span>
+              </div>
+            </div>
+
+            <div class="biodata-highlights-box">
+              <div>
+                <span class="bento-card-label">Ringkasan Perjalanan IT</span>
+                <p class="bento-card-text">
+                  Berpengalaman mengerjakan aplikasi web berbasis komponen,
+                  layanan REST API, pengelolaan basis data relasional, serta
+                  pengujian keamanan dasar aplikasi dalam proyek mata kuliah dan
+                  laboratorium praktik.
+                </p>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                <a href="#keahlian" class="btn-secondary">Lihat Keahlian</a>
+                <a href="#kontak" class="btn-primary">Hubungi Saya</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         5. PAMERAN KARYA (FAKE HORIZONTAL SCROLL + NAV BUTTONS + MODAL)
+         ====================================================================== -->
+      <section id="karya" class="section-spacing" aria-label="Pameran Karya IT">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Pameran Karya</span>
+            <h2 class="section-title">
+              Hasil Karya <span class="gradient-text">Teknologi Informasi</span>
+            </h2>
+            <p class="section-subtitle">
+              Gulir halaman ke bawah untuk menggeser pameran karya secara
+              horizontal, atau gunakan tombol panah dan klik kartu untuk melihat
+              rincian teknis.
+            </p>
+          </div>
+          <div class="showcase-controls">
+            <button
+              type="button"
+              id="hscroll-prev-btn"
+              class="icon-nav-btn"
+              aria-label="Geser karya ke kiri"
+            >
+              &larr;
+            </button>
+            <div class="scroll-progress-wrap" aria-hidden="true">
+              <div id="hscroll-progress-bar" class="scroll-progress-bar"></div>
+            </div>
+            <button
+              type="button"
+              id="hscroll-next-btn"
+              class="icon-nav-btn"
+              aria-label="Geser karya ke kanan"
+            >
+              &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div id="fake-hscroll-runway" class="fake-hscroll-runway">
+          <div class="glass-card fake-hscroll-sticky">
+            <div id="fake-hscroll-viewport" class="fake-hscroll-viewport">
+              <div id="fake-hscroll-track" class="fake-hscroll-track">
+                <!-- Card 0 -->
+                <article class="glass-card project-card" data-project-index="0">
+                  <div class="project-thumb project-thumb-1">
+                    <span class="project-cat">Web &amp; Monitoring</span>
+                    <span class="project-code-badge">NetPulse Telemetry</span>
+                  </div>
+                  <div>
+                    <h3 class="project-title">
+                      Dashboard Monitoring Jaringan &amp; Node
+                    </h3>
+                    <p class="project-desc">
+                      Memantau latensi endpoint, status layanan kampus, serta
+                      notifikasi peringatan otomatis saat terjadi lonjakan
+                      beban.
+                    </p>
+                  </div>
+                  <div class="project-footer">
+                    <span>React &bull; Node &bull; WebSocket</span>
+                    <span>Detail &rarr;</span>
+                  </div>
+                </article>
+
+                <!-- Card 1 -->
+                <article class="glass-card project-card" data-project-index="1">
+                  <div class="project-thumb project-thumb-2">
+                    <span class="project-cat">Backend &amp; Database</span>
+                    <span class="project-code-badge">Inventra API v2</span>
+                  </div>
+                  <div>
+                    <h3 class="project-title">
+                      Sistem Manajemen Aset &amp; Inventaris Lab
+                    </h3>
+                    <p class="project-desc">
+                      REST API terstruktur dengan JWT &amp; RBAC, audit log
+                      perubahan data, serta optimasi query indeks PostgreSQL.
+                    </p>
+                  </div>
+                  <div class="project-footer">
+                    <span>Python &bull; FastAPI &bull; SQL</span>
+                    <span>Detail &rarr;</span>
+                  </div>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="glass-card project-card" data-project-index="2">
+                  <div class="project-thumb project-thumb-3">
+                    <span class="project-cat">Keamanan Informasi</span>
+                    <span class="project-code-badge">AuthGuard Audit</span>
+                  </div>
+                  <div>
+                    <h3 class="project-title">
+                      Pemindai Konfigurasi Keamanan Web
+                    </h3>
+                    <p class="project-desc">
+                      Utilitas pemeriksaan header HTTP, kebijakan CORS/CSP, dan
+                      analisis celah konfigurasi dasar aplikasi web.
+                    </p>
+                  </div>
+                  <div class="project-footer">
+                    <span>Go / Python &bull; Security</span>
+                    <span>Detail &rarr;</span>
+                  </div>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="glass-card project-card" data-project-index="3">
+                  <div class="project-thumb project-thumb-4">
+                    <span class="project-cat">UI &amp; Workflow App</span>
+                    <span class="project-code-badge">TaskFlow IT</span>
+                  </div>
+                  <div>
+                    <h3 class="project-title">
+                      Aplikasi Manajemen Tiket &amp; Tugas Tim
+                    </h3>
+                    <p class="project-desc">
+                      Papan tugas kolaboratif dengan filter prioritas, riwayat
+                      status pengerjaan, dan ekspor laporan mingguan.
+                    </p>
+                  </div>
+                  <div class="project-footer">
+                    <span>TypeScript &bull; UI &bull; REST</span>
+                    <span>Detail &rarr;</span>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <div
+              class="showcase-telemetry-strip"
+              aria-label="Indeks cepat dan telemetri pameran karya"
+            >
+              <div
+                class="showcase-index-pills"
+                role="group"
+                aria-label="Pilih indeks karya"
+              >
+                <button
+                  type="button"
+                  class="showcase-index-btn is-active"
+                  data-project-jump="0"
+                >
+                  01 &bull; NetPulse
+                </button>
+                <button
+                  type="button"
+                  class="showcase-index-btn"
+                  data-project-jump="1"
+                >
+                  02 &bull; Inventra API
+                </button>
+                <button
+                  type="button"
+                  class="showcase-index-btn"
+                  data-project-jump="2"
+                >
+                  03 &bull; AuthGuard
+                </button>
+                <button
+                  type="button"
+                  class="showcase-index-btn"
+                  data-project-jump="3"
+                >
+                  04 &bull; TaskFlow IT
+                </button>
+              </div>
+              <div class="showcase-live-meta">
+                <span id="showcase-active-readout">
+                  <span class="telemetry-pulse-dot" aria-hidden="true"></span>
+                  Fokus: <strong>NetPulse Telemetry</strong>
+                </span>
+                <span id="showcase-scroll-percent">0% Horizontal</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         6. BAGIAN KEAHLIAN (RADIAL EXPANSION ON "Keahlian" BUTTON CLICK)
+         ====================================================================== -->
+      <section
+        id="keahlian"
+        class="section-spacing"
+        aria-label="Keahlian Bidang IT"
+      >
+        <div class="glass-card skills-shell">
+          <div class="section-header">
+            <div>
+              <span class="section-tag">Kompetensi IT</span>
+              <h2 class="section-title">
+                Peta <span class="gradient-text">Keahlian</span> Interaktif
+              </h2>
+              <p class="section-subtitle">
+                Tekan tombol <strong>"Keahlian"</strong> di tengah untuk
+                memekarkan node keahlian secara radial, lalu pilih salah satu
+                node untuk membaca penjelasannya.
+              </p>
+            </div>
+          </div>
+
+          <div class="skills-layout">
+            <!-- Radial Stage -->
+            <div
+              id="skills-radial-stage"
+              class="radial-stage"
+              aria-label="Diagram radial keahlian IT"
+            >
+              <div class="radial-orbit-ring" aria-hidden="true"></div>
+
+              <button
+                type="button"
+                id="keahlian-center-btn"
+                class="radial-center-btn"
+                aria-expanded="false"
+                aria-controls="skill-detail-panel"
+              >
+                <span class="radial-center-label">Keahlian</span>
+                <span id="keahlian-toggle-hint" class="radial-center-sub"
+                  >Klik Buka</span
+                >
+              </button>
+
+              <button
+                type="button"
+                class="skill-radial-node is-selected"
+                data-skill-key="webdev"
+                aria-label="Keahlian Web Development"
+              >
+                <span class="skill-node-tag">01</span>
+                <span class="skill-node-name">Web Dev</span>
+              </button>
+
+              <button
+                type="button"
+                class="skill-radial-node"
+                data-skill-key="backend"
+                aria-label="Keahlian Backend dan API"
+              >
+                <span class="skill-node-tag">02</span>
+                <span class="skill-node-name">Backend API</span>
+              </button>
+
+              <button
+                type="button"
+                class="skill-radial-node"
+                data-skill-key="database"
+                aria-label="Keahlian Database"
+              >
+                <span class="skill-node-tag">03</span>
+                <span class="skill-node-name">Database</span>
+              </button>
+
+              <button
+                type="button"
+                class="skill-radial-node"
+                data-skill-key="network"
+                aria-label="Keahlian Jaringan dan Cloud"
+              >
+                <span class="skill-node-tag">04</span>
+                <span class="skill-node-name">Jaringan &amp; Cloud</span>
+              </button>
+
+              <button
+                type="button"
+                class="skill-radial-node"
+                data-skill-key="security"
+                aria-label="Keahlian Keamanan Siber"
+              >
+                <span class="skill-node-tag">05</span>
+                <span class="skill-node-name">Cyber Security</span>
+              </button>
+
+              <button
+                type="button"
+                class="skill-radial-node"
+                data-skill-key="uiux"
+                aria-label="Keahlian UI dan Sistem Desain"
+              >
+                <span class="skill-node-tag">06</span>
+                <span class="skill-node-name">UI &amp; Sistem</span>
+              </button>
+            </div>
+
+            <!-- Skill Detail Panel -->
+            <aside
+              id="skill-detail-panel"
+              class="skill-detail-panel"
+              aria-live="polite"
+            >
+              <div class="skill-detail-header">
+                <h3 id="skill-detail-title" class="skill-detail-title">
+                  Web Development
+                </h3>
+                <span id="skill-detail-level" class="skill-level-badge"
+                  >Mahir &bull; 90%</span
+                >
+              </div>
+              <p id="skill-detail-desc" class="skill-detail-desc">
+                Membangun aplikasi web responsif, terstruktur, dan mudah dirawat
+                menggunakan HTML5 semantik, CSS modern, JavaScript/TypeScript,
+                serta komponen antarmuka yang modular.
+              </p>
+              <div class="skill-meter-track" aria-hidden="true">
+                <div
+                  id="skill-detail-meter"
+                  class="skill-meter-fill"
+                  style="width: 90%"
+                ></div>
+              </div>
+              <ul id="skill-detail-bullets" class="skill-bullets">
+                <li>
+                  Menyusun arsitektur komponen UI yang adaptif di layar ponsel
+                  hingga desktop.
+                </li>
+                <li>
+                  Mengelola state, validasi form, dan integrasi data asinkron
+                  dengan penanganan error yang jelas.
+                </li>
+                <li>
+                  Mengoptimalkan performa rendering serta keterbacaan kode.
+                </li>
+              </ul>
+              <div id="skill-detail-tags" class="stack-chips">
+                <span class="chip">HTML5 / CSS3</span>
+                <span class="chip">TypeScript</span>
+                <span class="chip">React</span>
+                <span class="chip">Vite</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         7. KONTAK SECTION
+         ====================================================================== -->
+      <section id="kontak" class="section-spacing" aria-label="Kontak">
+        <div class="glass-card contact-shell">
+          <div class="section-header">
+            <div>
+              <span class="section-tag">Kontak</span>
+              <h2 class="section-title">
+                Terhubung <span class="gradient-text">&amp; Kolaborasi</span>
+              </h2>
+              <p class="section-subtitle">
+                Terbuka untuk proyek pengembangan web, kolaborasi tim IT,
+                magang, maupun diskusi teknis.
+              </p>
+            </div>
+          </div>
+
+          <div class="contact-grid">
+            <div>
+              <p class="bento-card-text">
+                Kirimkan pesan singkat mengenai kebutuhan proyek atau kesempatan
+                kolaborasi Anda. Respons biasanya diberikan dalam 1&times;24
+                jam.
+              </p>
+              <div class="contact-info-list">
+                <div class="contact-info-item">
+                  <span class="contact-info-label">EMAIL</span>
+                  <span class="contact-info-value"
+                    >nengahdwiarya7@gmail.com</span
+                  >
+                </div>
+                <div class="contact-info-item">
+                  <span class="contact-info-label">DOMISILI</span>
+                  <span class="contact-info-value">Jakarta, Indonesia</span>
+                </div>
+                <div class="contact-info-item">
+                  <span class="contact-info-label">BIDANG MINAT</span>
+                  <span class="contact-info-value"
+                    >Web Engineering &bull; Backend API &bull; Cloud/Ops</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <form id="contact-form" class="contact-form" novalidate>
+              <div class="form-field">
+                <label for="sender-name" class="form-label">Nama Lengkap</label>
+                <input
+                  id="sender-name"
+                  name="name"
+                  type="text"
+                  class="form-input"
+                  placeholder="Contoh: Dimas Saputra"
+                  required
+                />
+              </div>
+              <div class="form-field">
+                <label for="sender-email" class="form-label"
+                  >Alamat Email</label
+                >
+                <input
+                  id="sender-email"
+                  name="email"
+                  type="email"
+                  class="form-input"
+                  placeholder="nama@email.com"
+                  required
+                />
+              </div>
+              <div class="form-field">
+                <label for="sender-message" class="form-label">Pesan</label>
+                <textarea
+                  id="sender-message"
+                  name="message"
+                  class="form-textarea"
+                  placeholder="Ceritakan singkat proyek atau topik yang ingin didiskusikan..."
+                  required
+                ></textarea>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 12px;
+                  flex-wrap: wrap;
+                "
+              >
+                <button type="submit" class="btn-primary">Kirim Pesan</button>
+                <span
+                  id="contact-feedback"
+                  class="form-feedback"
+                  role="status"
+                  aria-live="polite"
+                ></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="glass-card site-footer">
+        <span
+          >&copy; <span id="footer-year">2026</span> Nengah Dwi Ariya &bull;
+          Portofolio Jurusan Teknologi Informasi</span
+        >
+        <span
+          style="
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+          "
+        >
+          Matte Obsidian &bull; Crimson &amp; Neon Pink
+        </span>
+      </footer>
+    </div>
+
+    <!-- ========================================================================
+       3. UNIFIED RADIAL SIDEBAR & DRAWER WIDGET (ALL SECTIONS)
+       ======================================================================== -->
+    <div
+      id="radial-nav-dock"
+      class="radial-nav-dock"
+      aria-label="Navigasi Radial Seluruh Bagian"
+    >
+      <div id="radial-nav-backdrop" class="radial-nav-backdrop"></div>
+      <div class="radial-nav-orbit-ring" aria-hidden="true"></div>
+
+      <!-- Interactive Section Detail Drawer (Matches Keahlian Detail Panel behavior) -->
+      <aside
+        id="radial-nav-drawer"
+        class="radial-nav-drawer"
+        aria-live="polite"
+      >
+        <div class="radial-drawer-head">
+          <h3 id="radial-drawer-title" class="radial-drawer-title">
+            Data Diri
+          </h3>
+          <span id="radial-drawer-badge" class="radial-drawer-badge"
+            >Profil IT</span
+          >
+        </div>
+        <p id="radial-drawer-desc" class="radial-drawer-desc">
+          Identitas akademik, fokus bidang TI, dan ketersediaan proyek atau
+          magang.
+        </p>
+        <div id="radial-drawer-tags" class="stack-chips" style="margin-top: 0">
+          <span class="chip">Teknologi Informasi</span>
+          <span class="chip">Jakarta</span>
+        </div>
+        <div class="radial-drawer-actions">
+          <button
+            type="button"
+            id="radial-drawer-go"
+            class="btn-primary"
+            style="padding: 7px 13px; font-size: 0.78rem"
+          >
+            Buka Bagian &rarr;
+          </button>
+          <button
+            type="button"
+            id="radial-drawer-close"
+            class="btn-secondary"
+            style="padding: 7px 11px; font-size: 0.76rem"
+          >
+            Tutup
+          </button>
+        </div>
+      </aside>
+
+      <!-- Radial Orbital Section Nodes -->
+      <div class="radial-nav-items" role="menu">
+        <button
+          type="button"
+          class="radial-nav-item is-active"
+          data-section-key="data-diri"
+          role="menuitem"
+        >
+          <span class="radial-nav-item-dot"></span>
+          <span>Data Diri</span>
+        </button>
+        <button
+          type="button"
+          class="radial-nav-item"
+          data-section-key="bento"
+          role="menuitem"
+        >
+          <span class="radial-nav-item-dot"></span>
+          <span>Pembuka</span>
+        </button>
+        <button
+          type="button"
+          class="radial-nav-item"
+          data-section-key="karya"
+          role="menuitem"
+        >
+          <span class="radial-nav-item-dot"></span>
+          <span>Pameran Karya</span>
+        </button>
+        <button
+          type="button"
+          class="radial-nav-item"
+          data-section-key="keahlian"
+          role="menuitem"
+        >
+          <span class="radial-nav-item-dot"></span>
+          <span>Keahlian</span>
+        </button>
+        <button
+          type="button"
+          class="radial-nav-item"
+          data-section-key="kontak"
+          role="menuitem"
+        >
+          <span class="radial-nav-item-dot"></span>
+          <span>Kontak</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        id="radial-nav-trigger"
+        class="radial-nav-trigger"
+        aria-expanded="false"
+        aria-controls="radial-nav-drawer"
+        aria-label="Buka atau tutup navigasi radial bagian portofolio"
+      >
+        <span
+          style="
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.05;
+          "
+        >
+          <span
+            style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em"
+            >MENU</span
+          >
+          <span
+            id="radial-trigger-state"
+            style="
+              font-family: var(--font-mono);
+              font-size: 0.56rem;
+              color: #ffd6ea;
+            "
+            >RADIAL</span
+          >
+        </span>
+      </button>
+    </div>
+
+    <!-- ========================================================================
+       PROJECT DETAIL MODAL
+       ======================================================================== -->
+    <div
+      id="project-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-project-title"
+    >
+      <div class="glass-card modal-card">
+        <div
+          style="
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+          "
+        >
+          <div>
+            <span id="modal-project-cat" class="project-cat">Kategori</span>
+            <h3
+              id="modal-project-title"
+              class="section-title"
+              style="font-size: 1.35rem; margin-top: 4px"
+            >
+              Judul Proyek
+            </h3>
+          </div>
+          <button
+            type="button"
+            id="close-project-modal"
+            class="modal-close"
+            aria-label="Tutup detail proyek"
+          >
+            &times;
+          </button>
+        </div>
+        <p
+          id="modal-project-desc"
+          class="bento-card-text"
+          style="margin-bottom: 14px"
+        ></p>
+        <div id="modal-project-highlights" style="margin-bottom: 16px">
+          <span class="bento-card-label">Ringkasan Implementasi</span>
+          <ul id="modal-project-list" class="skill-bullets"></ul>
+        </div>
+        <div id="modal-project-stack" class="stack-chips"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+       JAVASCRIPT: LOADER, RADIAL SIDEBAR, FAKE HORIZONTAL SCROLL, RADIAL SKILLS
+       ======================================================================== -->
+    <script>
+      (function () {
+        "use strict";
+
+        /* ----------------------------------------------------------------------
+         A. LOADING SCREEN WITH SKIP BUTTON & AUTO FAILSAFE
+         ---------------------------------------------------------------------- */
+        const loadingScreen = document.getElementById("loading-screen");
+        const loaderBar = document.getElementById("loader-bar");
+        const loaderPercent = document.getElementById("loader-percent");
+        const loaderStatus = document.getElementById("loader-status");
+        const skipLoaderBtn = document.getElementById("skip-loader-btn");
+
+        let loaderDismissed = false;
+        let loaderTimerId = null;
+        let failsafeTimerId = null;
+
+        function setLoaderProgress(pct, message) {
+          const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+          if (loaderBar) loaderBar.style.width = clamped + "%";
+          if (loaderPercent) loaderPercent.textContent = clamped + "%";
+          if (loaderStatus && message) loaderStatus.textContent = message;
+        }
+
+        function dismissLoader() {
+          if (loaderDismissed) return;
+          loaderDismissed = true;
+          if (loaderTimerId) {
+            clearInterval(loaderTimerId);
+            loaderTimerId = null;
+          }
+          if (failsafeTimerId) {
+            clearTimeout(failsafeTimerId);
+            failsafeTimerId = null;
+          }
+          setLoaderProgress(100, "Portofolio siap ditampilkan.");
+          if (loadingScreen) {
+            loadingScreen.classList.add("is-hidden");
+          }
+        }
+
+        function initLoader() {
+          if (!loadingScreen) return;
+
+          const steps = [
+            { pct: 28, msg: "Memuat lapisan topografi & glassmorphism..." },
+            { pct: 58, msg: "Menyiapkan bento grid & pameran karya..." },
+            { pct: 86, msg: "Mengaktifkan navigasi radial & keahlian IT..." },
+            { pct: 100, msg: "Selesai. Membuka portofolio..." },
+          ];
+
+          let stepIndex = 0;
+          setLoaderProgress(12, "Menginisialisasi modul antarmuka...");
+
+          if (skipLoaderBtn) {
+            skipLoaderBtn.addEventListener("click", dismissLoader);
+          }
+
+          loaderTimerId = setInterval(function () {
+            if (stepIndex < steps.length) {
+              const current = steps[stepIndex];
+              setLoaderProgress(current.pct, current.msg);
+              stepIndex += 1;
+            } else {
+              dismissLoader();
+            }
+          }, 280);
+
+          window.addEventListener(
+            "load",
+            function () {
+              setTimeout(dismissLoader, 350);
+            },
+            { once: true },
+          );
+
+          // Guaranteed failsafe so the loading overlay never remains stuck
+          failsafeTimerId = setTimeout(dismissLoader, 1800);
+        }
+
+        /* ----------------------------------------------------------------------
+         B. UNIFIED RADIAL SIDEBAR & DRAWER NAVIGATION (ALL SECTIONS)
+         ---------------------------------------------------------------------- */
+        const radialDock = document.getElementById("radial-nav-dock");
+        const radialTrigger = document.getElementById("radial-nav-trigger");
+        const radialBackdrop = document.getElementById("radial-nav-backdrop");
+        const radialDrawerTitle = document.getElementById(
+          "radial-drawer-title",
+        );
+        const radialDrawerBadge = document.getElementById(
+          "radial-drawer-badge",
+        );
+        const radialDrawerDesc = document.getElementById("radial-drawer-desc");
+        const radialDrawerTags = document.getElementById("radial-drawer-tags");
+        const radialDrawerGoBtn = document.getElementById("radial-drawer-go");
+        const radialDrawerCloseBtn = document.getElementById(
+          "radial-drawer-close",
+        );
+        const radialTriggerState = document.getElementById(
+          "radial-trigger-state",
+        );
+        const radialNavItems = radialDock
+          ? Array.from(
+              radialDock.querySelectorAll(".radial-nav-item[data-section-key]"),
+            )
+          : [];
+
+        const sectionCatalog = {
+          "data-diri": {
+            title: "Data Diri",
+            badge: "01 • Identitas",
+            desc: "Profil mahasiswa Teknologi Informasi, domisili, fokus bidang pengembangan, dan ketersediaan kolaborasi.",
+            tags: [
+              "Nengah Dwi Ariya P.M.P ",
+              "Teknologi Informasi",
+              "Open to Work",
+            ],
+          },
+          bento: {
+            title: "Pembuka",
+            badge: "02 • Ringkasan",
+            desc: "Ringkasan fokus praktik TI, stack teknologi utama, metrik akademik & proyek, serta sorotan sistem unggulan.",
+            tags: ["Full-Stack", "PostgreSQL", "Docker & Linux"],
+          },
+          karya: {
+            title: "Pameran Karya",
+            badge: "03 • Horizontal",
+            desc: "Etalase proyek TI dengan gulir horizontal terhubung ke scroll halaman, tombol indeks proyek, dan modal rincian.",
+            tags: ["NetPulse", "Inventra API", "AuthGuard", "TaskFlow"],
+          },
+          keahlian: {
+            title: "Keahlian",
+            badge: "04 • Radial Skill",
+            desc: "Peta kompetensi TI interaktif dengan node radial untuk Web Dev, Backend API, Database, Jaringan, Security, dan UI.",
+            tags: ["Web Dev", "Backend API", "Cyber Security"],
+          },
+          kontak: {
+            title: "Kontak",
+            badge: "05 • Kolaborasi",
+            desc: "Informasi kontak langsung dan formulir pengiriman pesan untuk diskusi proyek, riset, atau peluang magang.",
+            tags: ["Email", "Proyek Tim", "Magang IT"],
+          },
+        };
+
+        let activeSectionKey = "data-diri";
+
+        function layoutRadialNavItems() {
+          if (radialNavItems.length === 0) return;
+          const isSmall = window.innerWidth <= 640;
+          const radius = isSmall ? 112 : 126;
+          // Fan angles from straight up (-90 deg) to left (-180 deg) so all 5 nodes sit cleanly in upper-left quadrant
+          const startDeg = -84;
+          const endDeg = -176;
+          const count = radialNavItems.length;
+
+          radialNavItems.forEach(function (item, idx) {
+            const t = count > 1 ? idx / (count - 1) : 0;
+            const deg = startDeg + t * (endDeg - startDeg);
+            const rad = (deg * Math.PI) / 180;
+            const nx = Math.round(Math.cos(rad) * radius);
+            const ny = Math.round(Math.sin(rad) * radius);
+            item.style.setProperty("--nx", nx + "px");
+            item.style.setProperty("--ny", ny + "px");
+          });
+        }
+
+        function selectRadialSection(sectionKey, shouldScroll) {
+          const key = sectionCatalog[sectionKey] ? sectionKey : "data-diri";
+          const info = sectionCatalog[key];
+          activeSectionKey = key;
+
+          radialNavItems.forEach(function (item) {
+            item.classList.toggle(
+              "is-active",
+              item.getAttribute("data-section-key") === key,
+            );
+          });
+
+          if (radialDrawerTitle) radialDrawerTitle.textContent = info.title;
+          if (radialDrawerBadge) radialDrawerBadge.textContent = info.badge;
+          if (radialDrawerDesc) radialDrawerDesc.textContent = info.desc;
+
+          if (radialDrawerTags) {
+            radialDrawerTags.innerHTML = "";
+            info.tags.forEach(function (tagText) {
+              const span = document.createElement("span");
+              span.className = "chip";
+              span.textContent = tagText;
+              radialDrawerTags.appendChild(span);
+            });
+          }
+
+          if (shouldScroll) {
+            const targetSection = document.getElementById(key);
+            if (targetSection) {
+              targetSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            }
+            if (key === "keahlian" && typeof setSkillsExpanded === "function") {
+              setSkillsExpanded(true);
+            }
+          }
+        }
+
+        function setRadialNavState(isOpen) {
+          if (!radialDock || !radialTrigger) return;
+          radialDock.classList.toggle("is-open", isOpen);
+          radialTrigger.setAttribute("aria-expanded", String(isOpen));
+          if (radialTriggerState) {
+            radialTriggerState.textContent = isOpen ? "TUTUP" : "RADIAL";
+          }
+        }
+
+        function initRadialNav() {
+          if (!radialDock || !radialTrigger) return;
+          layoutRadialNavItems();
+          selectRadialSection(activeSectionKey, false);
+
+          radialTrigger.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const currentlyOpen = radialDock.classList.contains("is-open");
+            setRadialNavState(!currentlyOpen);
+          });
+
+          radialNavItems.forEach(function (item) {
+            item.addEventListener("click", function (event) {
+              event.stopPropagation();
+              const key = item.getAttribute("data-section-key");
+              selectRadialSection(key, true);
+              setRadialNavState(false);
+            });
+          });
+
+          if (radialDrawerGoBtn) {
+            radialDrawerGoBtn.addEventListener("click", function (event) {
+              event.stopPropagation();
+              selectRadialSection(activeSectionKey, true);
+              setRadialNavState(false);
+            });
+          }
+
+          if (radialDrawerCloseBtn) {
+            radialDrawerCloseBtn.addEventListener("click", function (event) {
+              event.stopPropagation();
+              setRadialNavState(false);
+            });
+          }
+
+          if (radialBackdrop) {
+            radialBackdrop.addEventListener("click", function () {
+              setRadialNavState(false);
+            });
+          }
+
+          document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+              setRadialNavState(false);
+              closeProjectModal();
+            }
+          });
+        }
+
+        /* ----------------------------------------------------------------------
+         C. FAKE HORIZONTAL SCROLL SHOWCASE + PROJECT DETAIL MODAL
+         ---------------------------------------------------------------------- */
+        const runwayEl = document.getElementById("fake-hscroll-runway");
+        const viewportEl = document.getElementById("fake-hscroll-viewport");
+        const trackEl = document.getElementById("fake-hscroll-track");
+        const progressBarEl = document.getElementById("hscroll-progress-bar");
+        const prevBtn = document.getElementById("hscroll-prev-btn");
+        const nextBtn = document.getElementById("hscroll-next-btn");
+
+        const projectsData = [
+          {
+            cat: "Web & Monitoring",
+            title: "Dashboard Monitoring Jaringan & Node",
+            desc: "Aplikasi web pemantauan kesehatan node server dan status layanan API secara berkala dengan visualisasi metrik latensi, penggunaan memori, serta log insiden.",
+            highlights: [
+              "Menampilkan status uptime, waktu respons endpoint, dan riwayat insiden dalam satu tampilan.",
+              "Mendukung penyaringan cepat berdasarkan lingkungan (staging / production) dan tingkat keparahan.",
+              "Dirancang responsif untuk pengecekan cepat di desktop maupun perangkat mobile.",
+            ],
+            stack: ["React", "TypeScript", "Node.js", "REST / WebSocket"],
+          },
+          {
+            cat: "Backend & Database",
+            title: "Sistem Manajemen Aset & Inventaris Lab",
+            desc: "Layanan backend untuk pencatatan perangkat keras, peminjaman laboratorium IT, dan riwayat pemeliharaan dengan kontrol akses berbasis peran.",
+            highlights: [
+              "Menerapkan autentikasi token dan pembatasan hak akses (Admin, Teknisi, Mahasiswa).",
+              "Menyediakan pencatatan audit log untuk setiap penambahan, perubahan, atau pengembalian aset.",
+              "Menggunakan relasi tabel terstruktur dan indeks agar pencarian data tetap cepat.",
+            ],
+            stack: ["Python", "FastAPI", "PostgreSQL", "Docker"],
+          },
+          {
+            cat: "Keamanan Informasi",
+            title: "Pemindai Konfigurasi Keamanan Web",
+            desc: "Alat bantu evaluasi konfigurasi keamanan aplikasi web seperti HTTP security headers, kebijakan transport, serta kesesuaian konfigurasi endpoint.",
+            highlights: [
+              "Menghasilkan laporan ringkas status header keamanan dan rekomendasi perbaikan.",
+              "Membantu tim pengembang memverifikasi konfigurasi sebelum rilis ke publik.",
+              "Menyajikan skor kesiapan konfigurasi yang mudah dipahami.",
+            ],
+            stack: ["Python", "CLI / JSON Report", "HTTP Audit", "Linux"],
+          },
+          {
+            cat: "UI & Workflow App",
+            title: "Aplikasi Manajemen Tiket & Tugas Tim",
+            desc: "Workspace kolaborasi tugas pengembangan perangkat lunak dan dukungan teknis dengan alur status terstruktur serta ringkasan progres.",
+            highlights: [
+              "Mengelompokkan tugas berdasarkan status, label teknologi, dan prioritas pengerjaan.",
+              "Mempercepat koordinasi tim proyek mata kuliah maupun pengembangan mandiri.",
+              "Menggunakan gaya antarmuka gelap kontras tinggi yang nyaman digunakan dalam sesi panjang.",
+            ],
+            stack: [
+              "TypeScript",
+              "HTML5 / CSS3",
+              "Local Storage",
+              "Component UI",
+            ],
+          },
+        ];
+
+        let manualHorizontalOffset = 0;
+        const indexJumpBtns = Array.from(
+          document.querySelectorAll(".showcase-index-btn[data-project-jump]"),
+        );
+        const projectCardEls = Array.from(
+          document.querySelectorAll(".project-card[data-project-index]"),
+        );
+        const activeReadoutEl = document.getElementById(
+          "showcase-active-readout",
+        );
+        const scrollPercentEl = document.getElementById(
+          "showcase-scroll-percent",
+        );
+
+        function getMaxHorizontalShift() {
+          if (!trackEl || !viewportEl) return 0;
+          const overflow = trackEl.scrollWidth - viewportEl.clientWidth;
+          return Math.max(0, overflow);
+        }
+
+        function updateActiveProjectTelemetry(shiftPx) {
+          const maxShift = getMaxHorizontalShift();
+          const pct =
+            maxShift > 0
+              ? Math.min(
+                  100,
+                  Math.max(0, Math.round((shiftPx / maxShift) * 100)),
+                )
+              : 0;
+
+          if (scrollPercentEl) {
+            scrollPercentEl.textContent = pct + "% Horizontal";
+          }
+
+          if (projectCardEls.length === 0) return;
+          let closestIndex = 0;
+          let smallestDist = Infinity;
+
+          projectCardEls.forEach(function (card, idx) {
+            const cardLeft = card.offsetLeft;
+            const dist = Math.abs(cardLeft - shiftPx);
+            if (dist < smallestDist) {
+              smallestDist = dist;
+              closestIndex = idx;
+            }
+          });
+
+          indexJumpBtns.forEach(function (btn) {
+            const btnIdx = Number(btn.getAttribute("data-project-jump") || 0);
+            btn.classList.toggle("is-active", btnIdx === closestIndex);
+          });
+
+          const activeProject = projectsData[closestIndex];
+          if (activeReadoutEl && activeProject) {
+            activeReadoutEl.innerHTML =
+              '<span class="telemetry-pulse-dot" aria-hidden="true"></span>Fokus: <strong>' +
+              activeProject.title +
+              "</strong>";
+          }
+        }
+
+        function recalcRunwayHeight() {
+          if (!runwayEl || !fakeStickyEl) return;
+          if (window.innerWidth <= 640) {
+            runwayEl.style.height = "auto";
+            return;
+          }
+          const maxShift = getMaxHorizontalShift();
+          const stickyHeight = fakeStickyEl.offsetHeight || 340;
+          // Exact vertical scroll budget equals horizontal travel distance plus sticky card height
+          runwayEl.style.height =
+            Math.max(
+              stickyHeight + 48,
+              Math.round(maxShift + stickyHeight + 24),
+            ) + "px";
+        }
+
+        function applyHorizontalPosition(shiftPx) {
+          if (!trackEl) return;
+          const maxShift = getMaxHorizontalShift();
+          const clamped = Math.max(0, Math.min(maxShift, shiftPx));
+          trackEl.style.transform = "translateX(" + -clamped + "px)";
+
+          if (progressBarEl) {
+            const pct = maxShift > 0 ? (clamped / maxShift) * 100 : 0;
+            progressBarEl.style.width = pct.toFixed(1) + "%";
+          }
+
+          updateActiveProjectTelemetry(clamped);
+        }
+
+        function syncFakeHorizontalScroll() {
+          try {
+            if (!runwayEl || !trackEl) return;
+
+            // On small screens, rely on native horizontal touch swipe inside viewportEl
+            if (window.innerWidth <= 640) {
+              trackEl.style.transform = "translateX(0px)";
+              if (viewportEl) {
+                const maxNative = Math.max(
+                  1,
+                  viewportEl.scrollWidth - viewportEl.clientWidth,
+                );
+                const pct = Math.min(
+                  100,
+                  Math.max(0, (viewportEl.scrollLeft / maxNative) * 100),
+                );
+                if (progressBarEl)
+                  progressBarEl.style.width = pct.toFixed(1) + "%";
+                updateActiveProjectTelemetry(viewportEl.scrollLeft);
+              }
+              return;
+            }
+
+            const stickyTop = 16;
+            const maxShift = getMaxHorizontalShift();
+            const rect = runwayEl.getBoundingClientRect();
+            const stickyHeight = fakeStickyEl ? fakeStickyEl.offsetHeight : 340;
+            const scrollableDistance = Math.max(
+              1,
+              runwayEl.offsetHeight - stickyHeight - stickyTop,
+            );
+            const scrolledInside = Math.min(
+              scrollableDistance,
+              Math.max(0, stickyTop - rect.top),
+            );
+            const scrollRatio = scrolledInside / scrollableDistance;
+
+            const scrollDrivenShift = scrollRatio * maxShift;
+            const effectiveShift = Math.min(
+              maxShift,
+              Math.max(scrollDrivenShift, manualHorizontalOffset),
+            );
+            applyHorizontalPosition(effectiveShift);
+          } catch (err) {
+            // Safe fallback without breaking scroll
+          }
+        }
+
+        const fakeStickyEl = document.querySelector(".fake-hscroll-sticky");
+
+        function initFakeHorizontalScroll() {
+          recalcRunwayHeight();
+          window.addEventListener("scroll", syncFakeHorizontalScroll, {
+            passive: true,
+          });
+          window.addEventListener("resize", function () {
+            recalcRunwayHeight();
+            manualHorizontalOffset = Math.min(
+              manualHorizontalOffset,
+              getMaxHorizontalShift(),
+            );
+            syncFakeHorizontalScroll();
+            layoutRadialNavItems();
+            layoutRadialSkillNodes();
+          });
+          window.addEventListener("load", function () {
+            recalcRunwayHeight();
+            syncFakeHorizontalScroll();
+          });
+
+          if (viewportEl && window.innerWidth <= 640) {
+            viewportEl.addEventListener("scroll", syncFakeHorizontalScroll, {
+              passive: true,
+            });
+          }
+
+          const stepPx = 330;
+          if (prevBtn) {
+            prevBtn.addEventListener("click", function () {
+              if (window.innerWidth <= 640 && viewportEl) {
+                viewportEl.scrollBy({ left: -stepPx, behavior: "smooth" });
+                return;
+              }
+              manualHorizontalOffset = Math.max(
+                0,
+                manualHorizontalOffset - stepPx,
+              );
+              applyHorizontalPosition(manualHorizontalOffset);
+            });
+          }
+
+          if (nextBtn) {
+            nextBtn.addEventListener("click", function () {
+              if (window.innerWidth <= 640 && viewportEl) {
+                viewportEl.scrollBy({ left: stepPx, behavior: "smooth" });
+                return;
+              }
+              manualHorizontalOffset = Math.min(
+                getMaxHorizontalShift(),
+                manualHorizontalOffset + stepPx,
+              );
+              applyHorizontalPosition(manualHorizontalOffset);
+            });
+          }
+
+          indexJumpBtns.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const targetIdx = Number(
+                btn.getAttribute("data-project-jump") || 0,
+              );
+              const targetCard = projectCardEls[targetIdx];
+              if (!targetCard) return;
+
+              const maxShift = getMaxHorizontalShift();
+              const targetShift = Math.max(
+                0,
+                Math.min(maxShift, targetCard.offsetLeft),
+              );
+
+              if (window.innerWidth <= 640 && viewportEl) {
+                viewportEl.scrollTo({ left: targetShift, behavior: "smooth" });
+                return;
+              }
+
+              manualHorizontalOffset = targetShift;
+              applyHorizontalPosition(targetShift);
+            });
+          });
+
+          syncFakeHorizontalScroll();
+        }
+
+        // Modal logic
+        const modalBackdrop = document.getElementById("project-modal");
+        const closeModalBtn = document.getElementById("close-project-modal");
+        const modalCat = document.getElementById("modal-project-cat");
+        const modalTitle = document.getElementById("modal-project-title");
+        const modalDesc = document.getElementById("modal-project-desc");
+        const modalList = document.getElementById("modal-project-list");
+        const modalStack = document.getElementById("modal-project-stack");
+        const featuredBtn = document.getElementById("open-featured-project");
+
+        function openProjectModal(index) {
+          const item = projectsData[index] || projectsData[0];
+          if (!modalBackdrop || !item) return;
+
+          if (modalCat) modalCat.textContent = item.cat;
+          if (modalTitle) modalTitle.textContent = item.title;
+          if (modalDesc) modalDesc.textContent = item.desc;
+
+          if (modalList) {
+            modalList.innerHTML = "";
+            item.highlights.forEach(function (point) {
+              const li = document.createElement("li");
+              li.textContent = point;
+              modalList.appendChild(li);
+            });
+          }
+
+          if (modalStack) {
+            modalStack.innerHTML = "";
+            item.stack.forEach(function (tech) {
+              const span = document.createElement("span");
+              span.className = "chip";
+              span.textContent = tech;
+              modalStack.appendChild(span);
+            });
+          }
+
+          modalBackdrop.classList.add("is-open");
+        }
+
+        function closeProjectModal() {
+          if (!modalBackdrop) return;
+          modalBackdrop.classList.remove("is-open");
+        }
+
+        function initProjectModal() {
+          const cards = document.querySelectorAll(
+            ".project-card[data-project-index]",
+          );
+          cards.forEach(function (card) {
+            card.addEventListener("click", function () {
+              const idx = Number(card.getAttribute("data-project-index") || 0);
+              openProjectModal(idx);
+            });
+          });
+
+          if (featuredBtn) {
+            featuredBtn.addEventListener("click", function () {
+              openProjectModal(0);
+            });
+          }
+
+          if (closeModalBtn) {
+            closeModalBtn.addEventListener("click", closeProjectModal);
+          }
+
+          if (modalBackdrop) {
+            modalBackdrop.addEventListener("click", function (event) {
+              if (event.target === modalBackdrop) {
+                closeProjectModal();
+              }
+            });
+          }
+        }
+
+        /* ----------------------------------------------------------------------
+         D. RADIAL "Keahlian" SECTION (EXPANDS RADIALLY WHEN "Keahlian" CLICKED)
+         ---------------------------------------------------------------------- */
+        const radialStage = document.getElementById("skills-radial-stage");
+        const keahlianBtn = document.getElementById("keahlian-center-btn");
+        const keahlianHint = document.getElementById("keahlian-toggle-hint");
+        const skillNodes = radialStage
+          ? Array.from(radialStage.querySelectorAll(".skill-radial-node"))
+          : [];
+
+        const skillDetailTitle = document.getElementById("skill-detail-title");
+        const skillDetailLevel = document.getElementById("skill-detail-level");
+        const skillDetailDesc = document.getElementById("skill-detail-desc");
+        const skillDetailMeter = document.getElementById("skill-detail-meter");
+        const skillDetailBullets = document.getElementById(
+          "skill-detail-bullets",
+        );
+        const skillDetailTags = document.getElementById("skill-detail-tags");
+
+        const skillsCatalog = {
+          webdev: {
+            title: "Web Development",
+            level: "Mahir • 90%",
+            percent: 90,
+            desc: "Mengembangkan antarmuka web yang responsif, terstruktur, dan cepat dengan standar kode bersih untuk berbagai ukuran layar.",
+            bullets: [
+              "Menyusun tata letak adaptif menggunakan CSS Grid, Flexbox, dan komponen modular.",
+              "Mengelola interaksi pengguna, validasi input, serta komunikasi data dengan API.",
+              "Menjaga konsistensi tipografi, kontras warna, dan aksesibilitas antarmuka.",
+            ],
+            tags: ["HTML5", "CSS3", "JavaScript / TS", "React"],
+          },
+          backend: {
+            title: "Backend API",
+            level: "Menengah Lanjut • 84%",
+            percent: 84,
+            desc: "Merancang layanan backend, endpoint REST API, autentikasi pengguna, serta alur pengolahan data bisnis dan akademik.",
+            bullets: [
+              "Membuat struktur endpoint yang jelas dengan status respons dan penanganan error yang rapi.",
+              "Mengatur validasi payload, autentikasi sesi/token, serta pembagian lapisan layanan.",
+              "Menghubungkan logika aplikasi ke basis data relasional maupun layanan eksternal.",
+            ],
+            tags: ["Node.js", "Python", "FastAPI / Express", "REST API"],
+          },
+          database: {
+            title: "Database",
+            level: "Menengah Lanjut • 82%",
+            percent: 82,
+            desc: "Merancang skema basis data relasional yang ternormalisasi, menyusun query SQL, dan menjaga integritas data aplikasi.",
+            bullets: [
+              "Memodelkan entitas, relasi kunci asing, dan batasan integritas data.",
+              "Menulis query agregasi, join, serta indeks untuk menjaga performa pembacaan data.",
+              "Menyiapkan skrip migrasi dan pencadangan data rutin.",
+            ],
+            tags: ["PostgreSQL", "MySQL", "SQL Modeling", "Indexing"],
+          },
+          network: {
+            title: "Jaringan & Cloud",
+            level: "Menengah • 78%",
+            percent: 78,
+            desc: "Memahami dasar jaringan komputer, routing/subnetting, administrasi Linux server, serta kontainerisasi aplikasi.",
+            bullets: [
+              "Mendiagnosis konektivitas, DNS, port, dan alur paket jaringan pada lingkungan lab.",
+              "Mengoperasikan lingkungan Linux serta mengemas aplikasi menggunakan container.",
+              "Memantau status layanan dan log aplikasi selama proses deployment.",
+            ],
+            tags: ["TCP/IP & DNS", "Linux", "Docker", "Git / CI"],
+          },
+          security: {
+            title: "Cyber Security",
+            level: "Menengah • 76%",
+            percent: 76,
+            desc: "Menerapkan praktik keamanan aplikasi web, manajemen kredensial, prinsip hak akses minimum, serta pemeriksaan kerentanan dasar.",
+            bullets: [
+              "Menerapkan prinsip least privilege dan validasi input sisi server.",
+              "Memeriksa konfigurasi header keamanan, CORS, dan pengelolaan rahasia aplikasi.",
+              "Membiasakan alur penambalan dependensi dan pencatatan aktivitas mencurigakan.",
+            ],
+            tags: ["OWASP Basics", "RBAC / Auth", "HTTP Headers", "Audit Log"],
+          },
+          uiux: {
+            title: "UI & Sistem",
+            level: "Menengah Lanjut • 85%",
+            percent: 85,
+            desc: "Menghubungkan kebutuhan pengguna dengan struktur informasi yang jelas, hierarki visual yang kuat, dan alur navigasi intuitif.",
+            bullets: [
+              "Merancang wireframe, alur pengguna, dan token desain yang konsisten.",
+              "Menyusun hierarki informasi agar fitur utama mudah ditemukan tanpa kebingungan.",
+              "Menyesuaikan kepadatan konten dan jarak elemen pada layar kecil maupun besar.",
+            ],
+            tags: [
+              "Design System",
+              "Wireframing",
+              "Information Architecture",
+              "Responsive UI",
+            ],
+          },
+        };
+
+        let skillsExpanded = false;
+
+        function layoutRadialSkillNodes() {
+          if (!radialStage || skillNodes.length === 0) return;
+          const isSmallScreen = window.innerWidth <= 640;
+          const radiusX = isSmallScreen ? 106 : 148;
+          const radiusY = isSmallScreen ? 104 : 144;
+          const startAngleDeg = -90; // Top node first
+
+          skillNodes.forEach(function (node, idx) {
+            const angleDeg = startAngleDeg + idx * (360 / skillNodes.length);
+            const angleRad = (angleDeg * Math.PI) / 180;
+            const tx = Math.round(Math.cos(angleRad) * radiusX);
+            const ty = Math.round(Math.sin(angleRad) * radiusY);
+            node.style.setProperty("--tx", tx + "px");
+            node.style.setProperty("--ty", ty + "px");
+          });
+        }
+
+        function renderSkillDetail(skillKey) {
+          const info = skillsCatalog[skillKey] || skillsCatalog.webdev;
+
+          skillNodes.forEach(function (node) {
+            const isMatch = node.getAttribute("data-skill-key") === skillKey;
+            node.classList.toggle("is-selected", isMatch);
+          });
+
+          if (skillDetailTitle) skillDetailTitle.textContent = info.title;
+          if (skillDetailLevel) skillDetailLevel.textContent = info.level;
+          if (skillDetailDesc) skillDetailDesc.textContent = info.desc;
+          if (skillDetailMeter)
+            skillDetailMeter.style.width = info.percent + "%";
+
+          if (skillDetailBullets) {
+            skillDetailBullets.innerHTML = "";
+            info.bullets.forEach(function (bulletText) {
+              const li = document.createElement("li");
+              li.textContent = bulletText;
+              skillDetailBullets.appendChild(li);
+            });
+          }
+
+          if (skillDetailTags) {
+            skillDetailTags.innerHTML = "";
+            info.tags.forEach(function (tagText) {
+              const span = document.createElement("span");
+              span.className = "chip";
+              span.textContent = tagText;
+              skillDetailTags.appendChild(span);
+            });
+          }
+        }
+
+        function setSkillsExpanded(expand) {
+          skillsExpanded = Boolean(expand);
+          if (radialStage) {
+            radialStage.classList.toggle("is-expanded", skillsExpanded);
+          }
+          if (keahlianBtn) {
+            keahlianBtn.setAttribute("aria-expanded", String(skillsExpanded));
+          }
+          if (keahlianHint) {
+            keahlianHint.textContent = skillsExpanded
+              ? "Klik Tutup"
+              : "Klik Buka";
+          }
+        }
+
+        function initSkillsRadial() {
+          layoutRadialSkillNodes();
+          renderSkillDetail("webdev");
+          // Expand radial nodes initially so they are immediately discoverable, while clicking "Keahlian" toggles cleanly
+          setSkillsExpanded(true);
+
+          if (keahlianBtn) {
+            keahlianBtn.addEventListener("click", function () {
+              setSkillsExpanded(!skillsExpanded);
+            });
+          }
+
+          skillNodes.forEach(function (node) {
+            node.addEventListener("click", function () {
+              const key = node.getAttribute("data-skill-key");
+              if (!skillsExpanded) {
+                setSkillsExpanded(true);
+              }
+              renderSkillDetail(key);
+            });
+          });
+        }
+
+        /* ----------------------------------------------------------------------
+         E. CONTACT FORM & FOOTER YEAR
+         ---------------------------------------------------------------------- */
+        function initContactAndFooter() {
+          const yearEl = document.getElementById("footer-year");
+          if (yearEl) {
+            yearEl.textContent = String(new Date().getFullYear());
+          }
+
+          const form = document.getElementById("contact-form");
+          const feedback = document.getElementById("contact-feedback");
+          const nameInput = document.getElementById("sender-name");
+          const emailInput = document.getElementById("sender-email");
+          const msgInput = document.getElementById("sender-message");
+
+          if (form && feedback) {
+            form.addEventListener("submit", function (event) {
+              event.preventDefault();
+              const nameVal = nameInput ? nameInput.value.trim() : "";
+              const emailVal = emailInput ? emailInput.value.trim() : "";
+              const msgVal = msgInput ? msgInput.value.trim() : "";
+
+              if (!nameVal || !emailVal || !msgVal) {
+                feedback.style.color = "#ff74b1";
+                feedback.textContent =
+                  "Harap lengkapi nama, email, dan pesan terlebih dahulu.";
+                return;
+              }
+
+              feedback.style.color = "#6ee7b7";
+              feedback.textContent =
+                "Terima kasih, " + nameVal + ". Pesan Anda telah tercatat.";
+              form.reset();
+            });
+          }
+        }
+
+        /* ----------------------------------------------------------------------
+         F. BOOTSTRAP ALL MODULES SAFELY
+         ---------------------------------------------------------------------- */
+        initLoader();
+        initRadialNav();
+        initFakeHorizontalScroll();
+        initProjectModal();
+        initSkillsRadial();
+        initContactAndFooter();
+      })();
+    </script>
+  </body>
+</html>
